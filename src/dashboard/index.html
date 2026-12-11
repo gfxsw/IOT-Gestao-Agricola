@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monitoramento Ambiental IoT</title>
+
+    <!-- Biblioteca Chart.js para os gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      body {
+        margin: 0;
+        background: #f7faf7;
+        color: #26352b;
+      }
+
+      header {
+        background: #ffffff;
+        padding: 16px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 20px;
+        flex-wrap: wrap;
+        border-bottom: 1px solid #e5eee7;
+      }
+
+      header h1 {
+        margin: 0;
+        font-size: 30px;
+      }
+
+      .titulo-marca {
+        margin: 0;
+        font-family: "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.7px;
+        background: linear-gradient(90deg, #16a34a, #e5b83e);
+        background-clip: text;
+        color: transparent;
+      }
+
+      .subtitulo-header {
+        margin: 0;
+        color: #526457;
+        font-size: 15px;
+        font-weight: 600;
+        text-align: center;
+        flex: 1;
+      }
+
+      header p {
+        margin-top: 8px;
+        color: #718174;
+      }
+
+      .botao {
+        background: #16a34a;
+        color: white;
+        padding: 12px 20px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 600;
+        transition:
+          background 0.2s ease,
+          transform 0.2s ease;
+      }
+
+      .botao:hover {
+        background: #15803d;
+        transform: translateY(-2px);
+      }
+
+      .container {
+        padding: 30px;
+      }
+
+      .painel-principal {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        align-items: center;
+        margin-bottom: 25px;
+      }
+
+      .texto-apresentacao {
+        padding: 20px 10px;
+      }
+
+      .texto-apresentacao h2 {
+        color: #173d29;
+        font-size: 38px;
+        line-height: 1.2;
+        margin: 0 0 20px;
+        font-weight: 800;
+      }
+
+      .texto-apresentacao p {
+        color: #526457;
+        font-size: 18px;
+        line-height: 1.7;
+      }
+
+      .box.historico-destaque {
+        background: linear-gradient(135deg, #16a34a, #087f68);
+        color: white;
+      }
+
+      .box.historico-destaque h2 {
+        color: white;
+      }
+
+      .historico-destaque th {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+      }
+
+      .historico-destaque td {
+        color: white;
+        border-bottom-color: rgba(255, 255, 255, 0.2);
+      }
+
+      .historico-destaque tr:hover td {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .status-lavoura {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        margin-bottom: 20px;
+        background: #eaf7ed;
+        color: #168342;
+        border: 1px solid #d3ead8;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 20px;
+      }
+
+      .status-lavoura.status-normal {
+        background: #eaf7ed;
+        color: #168342;
+        border-color: #d3ead8;
+      }
+
+      .status-lavoura.status-chuva {
+        background: #e5f3ff;
+        color: #1976b9;
+        border-color: #c8e4fa;
+      }
+
+      .status-lavoura.status-alerta {
+        background: #fff0f0;
+        color: #dc2626;
+        border-color: #fecaca;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        border: 1px solid #e2ebe2;
+        box-shadow: 0 4px 16px rgba(22, 101, 52, 0.06);
+        min-width: 0;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 22px rgba(22, 101, 52, 0.1);
+      }
+
+      .titulo {
+        color: #718174;
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .valor {
+        margin-top: 15px;
+        font-size: 42px;
+        font-weight: bold;
+        overflow-wrap: anywhere;
+      }
+
+      .temperatura {
+        background: linear-gradient(90deg, #16a34a, #e5b83e);
+        background-clip: text;
+        color: transparent;
+      }
+
+      .umidade {
+        color: #38bdf8;
+      }
+
+      .chuva {
+        background: linear-gradient(90deg, #16a34a, #299ab5);
+        background-clip: text;
+        color: transparent;
+        font-size: 30px;
+      }
+
+      .status-chuva-detectada,
+      .status-sem-chuva {
+        color: transparent;
+      }
+
+      .grid {
+        margin-top: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+      }
+
+      .box {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(22, 101, 52, 0.06);
+        min-width: 0;
+        overflow-x: auto;
+      }
+
+      .box h2 {
+        margin-top: 0;
+        font-size: 20px;
+        color: #173d29;
+        font-weight: 600;
+      }
+
+      .analise {
+        color: #526457;
+        line-height: 1.8;
+        font-size: 15px;
+      }
+
+      .analise-destaque {
+        margin-top: 25px;
+        background: #ffffff;
+        border: 1px solid #e2ebe2;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(22, 101, 52, 0.06);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      th,
+      td {
+        padding: 12px;
+        border-bottom: 1px solid #e2ebe2;
+        text-align: left;
+        white-space: nowrap;
+      }
+
+      th {
+        color: #52705a;
+        font-size: 13px;
+        font-weight: 600;
+        background: #f3f8f3;
+      }
+
+      td {
+        color: #526457;
+        font-size: 14px;
+      }
+
+      tr:hover td {
+        background: #f4faf5;
+      }
+
+      .graficos {
+        margin-top: 25px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+        gap: 20px;
+      }
+
+      .grafico-box {
+        background: #ffffff;
+        padding: 25px;
+        border-radius: 16px;
+        border: 1px solid #e2ebe2;
+        box-shadow: 0 4px 16px rgba(22, 101, 52, 0.06);
+        min-height: 350px;
+        min-width: 0;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .grafico-box h2 {
+        margin-top: 0;
+        font-size: 20px;
+        color: #173d29;
+        font-weight: 600;
+      }
+
+      /* Título de temperatura */
+      .graficos .grafico-box:first-child h2 span:last-child {
+        background: linear-gradient(90deg, #16a34a, #e5b83e);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      /* Título de umidade */
+      .graficos .grafico-box:nth-child(2) h2 span:last-child {
+        background: linear-gradient(90deg, #16a34a, #38bdf8);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .grafico-container {
+        position: relative;
+        height: 280px;
+      }
+
+      footer {
+        text-align: center;
+        padding: 25px;
+        color: #718174;
+        font-size: 13px;
+        border-top: 1px solid #e5eee7;
+        margin-top: 30px;
+      }
+
+      @media (max-width: 600px) {
+        header,
+        .container {
+          padding: 20px;
+        }
+
+        .painel-principal {
+          grid-template-columns: 1fr;
+        }
+
+        header h1 {
+          font-size: 24px;
+        }
+
+        .grid,
+        .graficos {
+          grid-template-columns: 1fr;
+        }
+
+        .valor {
+          font-size: 34px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header>
+      <div>
+        <h1 class="titulo-marca">Gestão de Produção Agrícola</h1>
+      </div>
+
+      <p class="subtitulo-header">Monitoramento Inteligente Para sua Lavoura</p>
+
+      <button class="botao" onClick="gerarRelatorio()">
+        Gerar Relatório PDF
+      </button>
+    </header>
+
+    <div class="container">
+      <div class="status-lavoura">
+        <span id="status-card">--</span>
+      </div>
+      <!-- PAINEL PRINCIPAL -->
+      <div class="painel-principal">
+        <div class="texto-apresentacao">
+          <h2>
+            Gerencie sua lavoura de qualquer lugar, acompanhando tudo em tempo
+            real.
+          </h2>
+          <p>
+            Monitoramento inteligente das condições ambientais para acompanhar
+            sua produção agrícola.
+          </p>
+        </div>
+
+        <div class="box historico-destaque">
+          <h2>Histórico de Registros</h2>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Horário</th>
+                <th>Temp.</th>
+                <th>Umidade</th>
+                <th>Chuva</th>
+              </tr>
+            </thead>
+
+            <tbody id="historico"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- CARDS DOS SENSORES -->
+      <div class="cards">
+        <div class="card">
+          <div class="titulo">🌡 Temperatura Atual</div>
+          <div class="valor temperatura" id="temperatura">--°C</div>
+        </div>
+
+        <div class="card">
+          <div class="titulo">💧 Umidade</div>
+          <div class="valor umidade" id="umidade">--%</div>
+        </div>
+
+        <div class="card">
+          <div class="titulo">🌧️ Sensor de Chuva</div>
+          <div class="valor chuva" id="chuva">--</div>
+        </div>
+
+        <div class="card">
+          <div class="titulo">📡 Dispositivo</div>
+          <div class="valor" id="dispositivo">--</div>
+        </div>
+      </div>
+
+      <!-- ANALÍSE INTELIGENTE -->
+
+      <div class="box analise-destaque">
+        <h2>🌐 Análise Rápida</h2>
+
+        <div class="analise">
+          Temperatura média:
+          <b id="media-temperatura">--</b>
+          <br />
+
+          Maior temperatura:
+          <b id="maxima-temperatura">--</b>
+          <br />
+
+          Menor temperatura:
+          <b id="minima-temperatura">--</b>
+          <br />
+
+          Umidade média:
+          <b id="media-umidade">--</b>
+          <br />
+
+          Tendência:
+          <b id="tendencia">--</b>
+          <br />
+
+          Estado atual da chuva:
+          <b id="chuva-analise">--</b>
+          <br />
+
+          Medições com chuva:
+          <b id="medicoes-com-chuva">--</b>
+        </div>
+      </div>
+
+      <!-- GRÁFICOS -->
+      <div class="graficos">
+        <div class="grafico-box">
+          <h2>
+            <span>🌡</span>
+            <span class="titulo-temperatura">Histórico de Temperatura</span>
+          </h2>
+          <div class="grafico-container">
+            <canvas id="graficoTemperatura"></canvas>
+          </div>
+        </div>
+
+        <div class="grafico-box">
+          <h2>
+            <span>💧</span>
+            <span class="titulo-umidade">Histórico de Umidade</span>
+          </h2>
+
+          <div class="grafico-container">
+            <canvas id="graficoUmidade"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Projeto IoT - Monitoramento Ambiental Inteligente</footer>
+
+    <script>
+      const dispositivoAtual = "ESP32-01";
+      const API = "http://127.0.0.1:5000";
+
+      let graficoTemperatura;
+      let graficoUmidade;
+
+      // Formata o horário recebido da API
+      function formatarHorario(data) {
+        return new Date(data).toLocaleTimeString("pt-BR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+      }
+
+      // Cria ou atualiza o gráfico de temperatura
+      function atualizarGraficoTemperatura(dados) {
+        const ordenados = dados.slice().reverse();
+
+        const labels = ordenados.map((item) =>
+          formatarHorario(item.registrado_em),
+        );
+
+        const temperaturas = ordenados.map((item) => item.temperatura);
+
+        if (graficoTemperatura) {
+          graficoTemperatura.data.labels = labels;
+          graficoTemperatura.data.datasets[0].data = temperaturas;
+          graficoTemperatura.update();
+          return;
+        }
+
+        const contexto = document.getElementById("graficoTemperatura");
+
+        graficoTemperatura = new Chart(contexto, {
+          type: "line",
+
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Temperatura °C",
+                data: temperaturas,
+                tension: 0.3,
+                borderWidth: 2,
+                pointRadius: 4,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+              y: {
+                beginAtZero: false,
+                title: {
+                  display: true,
+                  text: "°C",
+                },
+              },
+
+              x: {
+                title: {
+                  display: true,
+                  text: "Horário",
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // Cria ou atualiza o gráfico de umidade
+      function atualizarGraficoUmidade(dados) {
+        const ordenados = dados.slice().reverse();
+
+        const labels = ordenados.map((item) =>
+          formatarHorario(item.registrado_em),
+        );
+
+        const umidades = ordenados.map((item) => item.umidade);
+
+        if (graficoUmidade) {
+          graficoUmidade.data.labels = labels;
+          graficoUmidade.data.datasets[0].data = umidades;
+          graficoUmidade.update();
+          return;
+        }
+
+        const contexto = document.getElementById("graficoUmidade");
+
+        graficoUmidade = new Chart(contexto, {
+          type: "line",
+
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: "Umidade %",
+                data: umidades,
+                tension: 0.3,
+                borderWidth: 2,
+                pointRadius: 4,
+              },
+            ],
+          },
+
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                title: {
+                  display: true,
+                  text: "%",
+                },
+              },
+
+              x: {
+                title: {
+                  display: true,
+                  text: "Horário",
+                },
+              },
+            },
+          },
+        });
+      }
+
+      // Atualiza todos os dados do dashboard
+      async function atualizarDashboard() {
+        try {
+          const [respostaMedicoes, respostaAnalise] = await Promise.all([
+            fetch(`${API}/api/medicoes/${dispositivoAtual}`),
+            fetch(`${API}/api/analise/${dispositivoAtual}`),
+          ]);
+
+          if (!respostaMedicoes.ok || !respostaAnalise.ok) {
+            throw new Error("A API retornou uma resposta de erro.");
+          }
+
+          const dados = await respostaMedicoes.json();
+          const analise = await respostaAnalise.json();
+
+          if (!Array.isArray(dados)) {
+            throw new Error(
+              "O formato das medições recebido da API é inválido.",
+            );
+          }
+
+          if (dados.length > 0) {
+            const ultima = dados[0];
+
+            // Atualiza os cards principais
+            document.getElementById("temperatura").textContent =
+              `${ultima.temperatura}°C`;
+
+            document.getElementById("umidade").textContent =
+              `${ultima.umidade}%`;
+
+            document.getElementById("dispositivo").textContent =
+              ultima.dispositivo;
+
+            // NOVO: atualiza o card de chuva
+            const chuvaDetectada = ultima.chuva === true;
+            const elementoChuva = document.getElementById("chuva");
+
+            elementoChuva.textContent = chuvaDetectada
+              ? "Detectada"
+              : "Não detectada";
+
+            elementoChuva.className =
+              "valor chuva " +
+              (chuvaDetectada ? "status-chuva-detectada" : "status-sem-chuva");
+
+            // Atualiza o status geral
+            const statusCard = document.getElementById("status-card");
+            const statusLavoura = document.querySelector(".status-lavoura");
+
+            if (chuvaDetectada) {
+              statusCard.textContent = "🌧️ Chuva";
+              statusLavoura.className = "status-lavoura status-chuva";
+            } else if (ultima.temperatura >= 30 && ultima.umidade <= 50) {
+              statusCard.textContent = "🔴 Alerta - Risco de Queimada";
+              statusLavoura.className = "status-lavoura status-alerta";
+            } else {
+              statusCard.textContent = "🟢 Normal";
+              statusLavoura.className = "status-lavoura status-normal";
+            }
+
+            // Atualiza a tabela de histórico
+            const tabela = document.getElementById("historico");
+            tabela.innerHTML = "";
+
+            dados.forEach((item) => {
+              const linha = document.createElement("tr");
+
+              const horario = new Date(item.registrado_em).toLocaleString(
+                "pt-BR",
+              );
+
+              const chuvaTexto = item.chuva === true ? "Sim" : "Não";
+
+              linha.innerHTML = `
+                <td>${horario}</td>
+                <td>${item.temperatura}°C</td>
+                <td>${item.umidade}%</td>
+                <td>${chuvaTexto}</td>
+              `;
+
+              tabela.appendChild(linha);
+            });
+
+            // Atualiza os gráficos
+            atualizarGraficoTemperatura(dados);
+            atualizarGraficoUmidade(dados);
+          }
+
+          // Atualiza a análise inteligente
+          if (!analise.erro) {
+            document.getElementById("media-temperatura").textContent =
+              `${analise.media_temperatura}°C`;
+
+            document.getElementById("maxima-temperatura").textContent =
+              `${analise.maxima_temperatura}°C`;
+
+            document.getElementById("minima-temperatura").textContent =
+              `${analise.minima_temperatura}°C`;
+
+            document.getElementById("media-umidade").textContent =
+              `${analise.media_umidade}%`;
+
+            document.getElementById("tendencia").textContent =
+              analise.tendencia;
+
+            // NOVO: informações de chuva na análise
+            document.getElementById("chuva-analise").textContent =
+              analise.chuva_atual ? "Detectada" : "Não detectada";
+
+            document.getElementById("medicoes-com-chuva").textContent =
+              analise.medicoes_com_chuva ?? 0;
+          }
+        } catch (erro) {
+          console.error("Erro ao atualizar o dashboard:", erro);
+
+          document.getElementById("status-card").textContent = "⚠️ Sem conexão";
+        }
+      }
+
+      // Abre o relatório PDF gerado pelo Flask
+      function gerarRelatorio() {
+        window.open(`${API}/api/relatorio/${dispositivoAtual}`, "_blank");
+      }
+
+      // Primeira atualização
+      atualizarDashboard();
+
+      // Atualiza automaticamente a cada 5 segundos
+      setInterval(atualizarDashboard, 5000);
+    </script>
+  </body>
+</html>
